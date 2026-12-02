@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chain Reaction — 2D Arcade Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- ==================== MAIN MENU SCREEN ==================== -->
+    <section id="menu-screen" class="screen active" aria-label="Main Menu">
+      <div class="menu-card">
+        <div class="title-block">
+          <span class="tag-badge">2D Arcade Puzzle</span>
+          <h1 class="game-title">CHAIN REACTION</h1>
+          <p class="game-description">Trigger one object to activate a sequence.</p>
+        </div>
+
+        <div class="menu-actions">
+          <button id="play-btn" class="btn btn-primary" type="button">Play Game</button>
+          <button id="how-to-play-btn" class="btn btn-secondary" type="button">How to Play</button>
+        </div>
+
+        <div class="level-select-section">
+          <h2 class="section-heading">Level Selection</h2>
+          <div id="level-cards" class="level-grid">
+            <!-- Populated by script.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW TO PLAY MODAL ==================== -->
+    <div id="how-to-play-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="how-to-title">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 id="how-to-title">How to Play</h2>
+          <button id="close-how-to-btn" class="btn-icon" type="button" aria-label="Close instructions">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <p class="how-to-intro">
+            You get <strong>one click</strong> (or tap) per attempt. Pick the right starting node and timing so its expanding pulse triggers a chain reaction that reaches every <strong>orange target</strong>.
+          </p>
+
+          <ul class="legend-list">
+            <li>
+              <span class="legend-dot dot-relay"></span>
+              <div>
+                <strong>Relay Node (Blue / Cyan)</strong>
+                <span>Passes the chain forward by emitting an expanding pulse when triggered.</span>
+              </div>
+            </li>
+            <li>
+              <span class="legend-dot dot-target"></span>
+              <div>
+                <strong>Target Node (Orange)</strong>
+                <span>Required objective. Activate all targets to complete the level.</span>
+              </div>
+            </li>
+            <li>
+              <span class="legend-dot dot-wall"></span>
+              <div>
+                <strong>Obstacle Wall (Slate)</strong>
+                <span>Blocks pulses passing through it. Find paths around walls or wait for moving gates.</span>
+              </div>
+            </li>
+            <li>
+              <span class="legend-dot dot-hazard"></span>
+              <div>
+                <strong>Hazard Orb (Red)</strong>
+                <span>Disrupts the chain! If any pulse hits a hazard orb, the chain breaks immediately.</span>
+              </div>
+            </li>
+          </ul>
+
+          <div class="controls-note">
+            <strong>Controls:</strong> Click / tap any node to trigger it. Keyboard: <kbd>Tab</kbd> or <kbd>Arrow Keys</kbd> to select a node, <kbd>Enter</kbd> / <kbd>Space</kbd> to trigger, <kbd>R</kbd> to restart, <kbd>Esc</kbd> for Home.
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="got-it-btn" class="btn btn-primary" type="button">Got It</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="game-screen" class="screen" aria-label="Gameplay">
+      <header class="hud-bar">
+        <div class="hud-left">
+          <div class="hud-item">
+            <span class="hud-label">Level</span>
+            <span id="hud-level" class="hud-value">1 - Basic Chain</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Difficulty</span>
+            <span id="hud-difficulty" class="badge badge-easy">Easy</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-item">
+            <span class="hud-label">Score</span>
+            <span id="hud-score" class="hud-value mono">0</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Targets Left</span>
+            <span id="hud-targets" class="hud-value mono">0</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Timer</span>
+            <span id="hud-timer" class="hud-value mono">0.0s</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="restart-btn" class="btn btn-secondary btn-sm" type="button" title="Restart (R)">Restart</button>
+          <button id="home-btn" class="btn btn-outline btn-sm" type="button" title="Main Menu (Esc)">Home</button>
+        </div>
+      </header>
+
+      <div id="instruction-banner" class="instruction-banner">
+        <span id="instruction-text">Click ONE starting node to begin the chain reaction.</span>
+        <span id="attempt-status" class="attempt-pill">1 Click Available</span>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="game-canvas" width="800" height="500"></canvas>
+
+        <!-- ==================== GAME OVER OVERLAY ==================== -->
+        <div id="gameover-overlay" class="stage-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+          <div class="overlay-card">
+            <h2 id="gameover-title" class="overlay-title text-danger">Chain Broken!</h2>
+            <p id="gameover-reason" class="overlay-subtitle">The chain reaction stopped before reaching all targets.</p>
+            <div class="overlay-stats">
+              <div class="stat-box">
+                <span class="stat-label">Final Score</span>
+                <span id="gameover-score" class="stat-value mono">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Targets Missed</span>
+                <span id="gameover-missed" class="stat-value mono">0</span>
+              </div>
+            </div>
+            <div class="overlay-actions">
+              <button id="retry-btn" class="btn btn-primary" type="button">Retry</button>
+              <button id="gameover-home-btn" class="btn btn-outline" type="button">Home</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== LEVEL COMPLETED OVERLAY ==================== -->
+        <div id="win-overlay" class="stage-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+          <div class="overlay-card">
+            <h2 id="win-title" class="overlay-title text-success">Level Completed!</h2>
+            <p id="win-subtitle" class="overlay-subtitle">All target nodes were activated.</p>
+            <div class="overlay-stats">
+              <div class="stat-box">
+                <span class="stat-label">Score</span>
+                <span id="win-score" class="stat-value mono">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Completion Time</span>
+                <span id="win-time" class="stat-value mono">0.0s</span>
+              </div>
+            </div>
+            <div class="overlay-actions">
+              <button id="next-level-btn" class="btn btn-primary" type="button">Next Level</button>
+              <button id="win-home-btn" class="btn btn-outline" type="button">Home</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== FINAL CONGRATULATIONS OVERLAY ==================== -->
+        <div id="congrats-overlay" class="stage-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="congrats-title">
+          <div class="overlay-card">
+            <span class="tag-badge">All 3 Levels Cleared</span>
+            <h2 id="congrats-title" class="overlay-title text-cyan">Congratulations!</h2>
+            <p class="overlay-subtitle">You completed every Chain Reaction puzzle.</p>
+            <div class="overlay-stats">
+              <div class="stat-box">
+                <span class="stat-label">Level 3 Score</span>
+                <span id="congrats-score" class="stat-value mono">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Completion Time</span>
+                <span id="congrats-time" class="stat-value mono">0.0s</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Total Campaign</span>
+                <span id="congrats-total" class="stat-value mono">0</span>
+              </div>
+            </div>
+            <div class="overlay-actions">
+              <button id="play-again-btn" class="btn btn-primary" type="button">Play Again</button>
+              <button id="congrats-home-btn" class="btn btn-outline" type="button">Home</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+

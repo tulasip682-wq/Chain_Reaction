@@ -53,86 +53,173 @@ const WIN_DELAY = 0.45; // Brief pause after last target so player sees completi
 const LEVELS = [
   {
     id: 1,
-    name: "Basic Chain",
+    name: "First Spark",
     difficulty: "Easy",
-    timeLimit: null, // No time limit in tutorial level
-    cardDesc: "6 objects, 2 static walls. Learn how pulses chain and how walls block energy.",
+    timeLimit: null,
+    cardDesc: "Basic chain reaction with static nodes and 2 walls.",
     instruction: "Level 1: Click ONE starting node to start a pulse. Walls block pulses — reach all 3 orange targets!",
+    howToPlay: {
+      objective: "Trigger 1 starting node so the expanding chain reaction activates all 3 orange target nodes.",
+      challenges: "Static slate walls block pulses, and wrong starting nodes stop short of the far targets. No time limit.",
+      controls: "Hover or press Tab/Arrows to preview pulse range. Click/tap or press Enter/Space to trigger. Press R to restart."
+    },
     obstacles: [
       { x: 255, y: 75, w: 26, h: 215 },
       { x: 505, y: 195, w: 26, h: 230 }
     ],
     nodes: [
-      // Correct starter (boost relay in bottom-left)
       { id: "N0", x: 145, y: 365, type: "boost", radius: 20, pulseRadius: 165 },
-      // Target 1 above N0 (left of Wall 1)
       { id: "N1", x: 150, y: 215, type: "target", radius: 17, pulseRadius: 90 },
-      // Relay passing below Wall 1
       { id: "N2", x: 305, y: 365, type: "relay", radius: 15, pulseRadius: 125 },
-      // Center relay between walls
       { id: "N3", x: 405, y: 285, type: "relay", radius: 15, pulseRadius: 125 },
-      // Target 2 above Wall 2
       { id: "N4", x: 445, y: 160, type: "target", radius: 17, pulseRadius: 90 },
-      // Target 3 right of Wall 2
       { id: "N5", x: 540, y: 145, type: "target", radius: 17, pulseRadius: 90 }
     ]
   },
   {
     id: 2,
-    name: "Multiple Targets",
+    name: "Double Trouble",
     difficulty: "Medium",
     timeLimit: 35,
-    cardDesc: "10 objects, 4 walls, 2 target groups, and a moving bridge node with a 35s timer.",
-    instruction: "Level 2: Reach BOTH target groups before time runs out! Wait for the moving bridge node to align.",
+    cardDesc: "Two separate target groups divided by walls and decoy nodes.",
+    instruction: "Level 2: Activate BOTH top and bottom target groups with one click before the 35s timer expires!",
+    howToPlay: {
+      objective: "Activate all 4 orange targets split across the upper and lower chambers in a single reaction.",
+      challenges: "4 static walls separate the target groups, decoy nodes only reach one side, and you have a 35s time limit.",
+      controls: "Hover nodes to inspect how pulses split around barriers. Click/tap or press Enter/Space to launch."
+    },
     obstacles: [
-      // Divides Top Target Chamber and Bottom Target Chamber
-      { x: 425, y: 228, w: 300, h: 26 },
-      // Upper barrier separating left launch zone from top-right targets
-      { x: 285, y: 135, w: 24, h: 95 },
-      // Lower barrier separating left decoy from bottom-right targets
-      { x: 245, y: 315, w: 24, h: 145 },
-      // Top-right partial obstacle to guide chain
-      { x: 595, y: 35, w: 24, h: 115 }
+      { x: 410, y: 235, w: 310, h: 28 },
+      { x: 280, y: 130, w: 24, h: 95 },
+      { x: 280, y: 275, w: 24, h: 95 },
+      { x: 585, y: 35, w: 24, h: 105 }
     ],
     nodes: [
-      // Correct starter in center-left
       { id: "L0", x: 175, y: 250, type: "boost", radius: 20, pulseRadius: 165 },
-      // Top branch (Group A)
       { id: "R_top1", x: 225, y: 110, type: "relay", radius: 15, pulseRadius: 125 },
       { id: "R_top2", x: 345, y: 95, type: "relay", radius: 15, pulseRadius: 125 },
       { id: "T_A1", x: 465, y: 95, type: "target", radius: 17, pulseRadius: 90 },
       { id: "T_A2", x: 545, y: 145, type: "target", radius: 17, pulseRadius: 90 },
-      // Moving bridge node for Bottom branch (Group B)
-      {
-        id: "M1",
-        x: 325,
-        y: 265,
-        type: "relay",
-        radius: 15,
-        pulseRadius: 125,
-        motion: { type: "linear", ax: 325, ay: 255, bx: 325, by: 410, period: 4.2, phase: 0 }
-      },
-      // Bottom branch (Group B)
-      { id: "R_bot", x: 435, y: 325, type: "relay", radius: 15, pulseRadius: 125 },
-      { id: "T_B1", x: 540, y: 355, type: "target", radius: 17, pulseRadius: 90 },
-      { id: "T_B2", x: 630, y: 390, type: "target", radius: 17, pulseRadius: 90 },
-      // Decoy node in bottom-left (can trigger M1 at bottom, but misses Group A!)
-      { id: "R_decoy", x: 145, y: 405, type: "relay", radius: 15, pulseRadius: 125 }
+      { id: "R_bot1", x: 225, y: 390, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "R_bot2", x: 345, y: 405, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "T_B1", x: 465, y: 405, type: "target", radius: 17, pulseRadius: 90 },
+      { id: "T_B2", x: 545, y: 355, type: "target", radius: 17, pulseRadius: 90 },
+      { id: "R_decoy", x: 105, y: 115, type: "relay", radius: 15, pulseRadius: 125 }
     ]
   },
   {
     id: 3,
-    name: "Advanced Chain Reaction",
+    name: "Moving Sparks",
+    difficulty: "Medium-Hard",
+    timeLimit: 35,
+    cardDesc: "Moving bridge relays and a patrolling target requiring good timing.",
+    instruction: "Level 3: Wait for the moving bridge relays and far target to align, then fire one pulse!",
+    howToPlay: {
+      objective: "Time your single trigger so the chain catches all moving nodes and activates all 6 orange targets.",
+      challenges: "2 moving relay bridges and 1 moving target travel continuously along tracks inside a 35s countdown.",
+      controls: "Watch the dashed motion tracks. Click/tap or press Enter/Space at the right moment; R restarts."
+    },
+    obstacles: [
+      { x: 265, y: 40, w: 24, h: 170 },
+      { x: 265, y: 290, w: 24, h: 170 },
+      { x: 515, y: 175, w: 24, h: 150 }
+    ],
+    nodes: [
+      { id: "S0", x: 155, y: 250, type: "boost", radius: 20, pulseRadius: 165 },
+      { id: "T0", x: 100, y: 125, type: "target", radius: 17, pulseRadius: 90 },
+      { id: "R_mid", x: 305, y: 250, type: "relay", radius: 15, pulseRadius: 125 },
+      {
+        id: "M_up",
+        x: 345,
+        y: 125,
+        type: "relay",
+        radius: 15,
+        pulseRadius: 125,
+        motion: { type: "linear", ax: 335, ay: 125, bx: 455, by: 125, period: 4.0, phase: 0 }
+      },
+      { id: "T1", x: 455, y: 95, type: "target", radius: 17, pulseRadius: 90 },
+      { id: "T2", x: 545, y: 95, type: "target", radius: 17, pulseRadius: 90 },
+      {
+        id: "M_bot",
+        x: 345,
+        y: 375,
+        type: "relay",
+        radius: 15,
+        pulseRadius: 125,
+        motion: { type: "linear", ax: 335, ay: 375, bx: 455, by: 375, period: 4.0, phase: 0 }
+      },
+      { id: "T3", x: 455, y: 405, type: "target", radius: 17, pulseRadius: 90 },
+      { id: "T4", x: 545, y: 405, type: "target", radius: 17, pulseRadius: 90 },
+      {
+        id: "T5",
+        x: 595,
+        y: 165,
+        type: "target",
+        radius: 17,
+        pulseRadius: 90,
+        motion: { type: "linear", ax: 595, ay: 150, bx: 595, by: 265, period: 4.0, phase: 0.65 }
+      },
+      { id: "R_decoy2", x: 105, y: 405, type: "relay", radius: 15, pulseRadius: 125 }
+    ]
+  },
+  {
+    id: 4,
+    name: "Obstacle Maze",
     difficulty: "Hard",
     timeLimit: 40,
-    cardDesc: "15 objects, continuous motion, sliding gate, and red hazard orbs. Precision timing required.",
-    instruction: "Level 3: Avoid red Hazard Orbs, pass the sliding gate, and align all moving nodes!",
+    cardDesc: "A dense 8-wall labyrinth with tight corridors and 5 targets.",
+    instruction: "Level 4: Trace the maze carefully! Find the one starting node that snakes through every chamber.",
+    howToPlay: {
+      objective: "Snake a single chain reaction through the entire 8-wall obstacle maze to light up all 5 targets.",
+      challenges: "Tight corridors, internal baffles block shortcuts, and dead-end relays will trap careless clicks within 40s.",
+      controls: "Use hover range previews to check wall shadows before clicking. Press R to retry quickly."
+    },
     obstacles: [
-      // Static divider walls
+      { x: 205, y: 120, w: 22, h: 340 },
+      { x: 325, y: 40, w: 22, h: 330 },
+      { x: 455, y: 130, w: 22, h: 330 },
+      { x: 585, y: 40, w: 22, h: 320 },
+      { x: 75, y: 245, w: 95, h: 20 },
+      { x: 227, y: 215, w: 53, h: 20 },
+      { x: 347, y: 235, w: 68, h: 20 },
+      { x: 477, y: 200, w: 58, h: 20 }
+    ],
+    nodes: [
+      { id: "S0", x: 115, y: 390, type: "boost", radius: 20, pulseRadius: 165 },
+      { id: "T1", x: 65, y: 290, type: "target", radius: 17, pulseRadius: 90 },
+      { id: "R1", x: 185, y: 255, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "R2", x: 155, y: 135, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "T2", x: 195, y: 75, type: "target", radius: 17, pulseRadius: 90 },
+      { id: "R3", x: 275, y: 95, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "R4", x: 298, y: 185, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "R5", x: 295, y: 295, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "T3", x: 285, y: 415, type: "target", radius: 17, pulseRadius: 90 },
+      { id: "R6", x: 385, y: 415, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "R7", x: 430, y: 295, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "R8", x: 435, y: 175, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "T4", x: 440, y: 75, type: "target", radius: 17, pulseRadius: 90 },
+      { id: "R9", x: 525, y: 105, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "R10", x: 555, y: 235, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "R11", x: 555, y: 365, type: "relay", radius: 15, pulseRadius: 125 },
+      { id: "T5", x: 655, y: 395, type: "target", radius: 17, pulseRadius: 90 }
+    ]
+  },
+  {
+    id: 5,
+    name: "Final Chain",
+    difficulty: "Extreme",
+    timeLimit: 40,
+    cardDesc: "Moving objects, sliding gate, static walls, and dynamic red hazard orbs.",
+    instruction: "Level 5: Avoid red Hazard Orbs, pass the sliding gate, and align every moving node!",
+    howToPlay: {
+      objective: "Execute a 3-branch chain reaction to activate all 5 targets without touching any red Hazard Orb.",
+      challenges: "Combines static walls, a sliding gate, 3 continuously moving nodes, 2 patrolling hazards, and a 40s clock.",
+      controls: "Observe the full 4.6s cycle, then click/tap or press Enter/Space in the safe window. Esc returns to Menu."
+    },
+    obstacles: [
       { x: 255, y: 145, w: 24, h: 65 },
       { x: 255, y: 295, w: 24, h: 65 },
       { x: 510, y: 280, w: 22, h: 90 },
-      // Dynamic sliding gate in center corridor (opens when down near y=265)
       {
         x: 370,
         y: 165,
@@ -142,10 +229,7 @@ const LEVELS = [
       }
     ],
     nodes: [
-      // Correct central starter
       { id: "S0", x: 150, y: 250, type: "boost", radius: 20, pulseRadius: 165 },
-
-      // Upper path -> Target 1 & Target 2
       { id: "R1", x: 225, y: 115, type: "relay", radius: 15, pulseRadius: 125 },
       {
         id: "M1",
@@ -158,8 +242,6 @@ const LEVELS = [
       },
       { id: "T1", x: 445, y: 75, type: "target", radius: 17, pulseRadius: 90 },
       { id: "T2", x: 535, y: 115, type: "target", radius: 17, pulseRadius: 90 },
-
-      // Center path (through sliding gate) -> Target 3 & Target 4
       { id: "R3", x: 305, y: 250, type: "relay", radius: 15, pulseRadius: 125 },
       {
         id: "M2",
@@ -172,8 +254,6 @@ const LEVELS = [
       },
       { id: "T3", x: 555, y: 235, type: "target", radius: 17, pulseRadius: 90 },
       { id: "T4", x: 645, y: 235, type: "target", radius: 17, pulseRadius: 90 },
-
-      // Lower path -> Moving Target 5
       { id: "R4", x: 225, y: 385, type: "relay", radius: 15, pulseRadius: 125 },
       { id: "R5", x: 345, y: 415, type: "relay", radius: 15, pulseRadius: 125 },
       {
@@ -185,11 +265,7 @@ const LEVELS = [
         pulseRadius: 90,
         motion: { type: "linear", ax: 460, ay: 415, bx: 590, by: 415, period: 4.6, phase: 0 }
       },
-
-      // Tempting decoy in bottom-left
       { id: "R_decoy", x: 115, y: 415, type: "relay", radius: 15, pulseRadius: 125 },
-
-      // Dynamic Hazard Orbs (red)
       {
         id: "H1",
         x: 675,
@@ -216,7 +292,7 @@ const LEVELS = [
 const state = {
   screen: "menu", // 'menu' | 'game'
   currentLevelIndex: 0,
-  phase: "READY", // 'READY' | 'CHAINING' | 'WIN_DELAY' | 'WON' | 'LOST'
+  phase: "BRIEFING", // 'BRIEFING' | 'READY' | 'CHAINING' | 'WIN_DELAY' | 'WON' | 'LOST'
   nodes: [],
   obstacles: [],
   pulses: [],
@@ -231,6 +307,11 @@ const state = {
   winDelayTimer: 0,
   hoverNodeIndex: -1,
   keyboardNodeIndex: -1,
+  lifelinesUsed: [false, false, false],
+  activeHintLevel: 0, // 0=none, 1=region, 2=direction, 3=reveal
+  hintSolution: null,
+  hintPopupOpen: false,
+  hintPulseClock: 0,
   lastTimestamp: 0,
   rafId: null
 };
@@ -239,6 +320,8 @@ const state = {
 const menuScreen = document.getElementById("menu-screen");
 const gameScreen = document.getElementById("game-screen");
 const levelCardsContainer = document.getElementById("level-cards");
+const campaignProgress = document.getElementById("campaign-progress");
+const lockFeedback = document.getElementById("lock-feedback");
 const howToModal = document.getElementById("how-to-play-modal");
 
 const hudLevel = document.getElementById("hud-level");
@@ -253,6 +336,15 @@ const attemptStatus = document.getElementById("attempt-status");
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
 
+const levelHowToOverlay = document.getElementById("level-howto-overlay");
+const briefingLevelTag = document.getElementById("briefing-level-tag");
+const briefingDifficulty = document.getElementById("briefing-difficulty");
+const briefingTitle = document.getElementById("briefing-title");
+const briefingDesc = document.getElementById("briefing-desc");
+const briefingObjective = document.getElementById("briefing-objective");
+const briefingChallenges = document.getElementById("briefing-challenges");
+const briefingControls = document.getElementById("briefing-controls");
+
 const gameoverOverlay = document.getElementById("gameover-overlay");
 const gameoverReason = document.getElementById("gameover-reason");
 const gameoverScore = document.getElementById("gameover-score");
@@ -266,6 +358,20 @@ const congratsOverlay = document.getElementById("congrats-overlay");
 const congratsScore = document.getElementById("congrats-score");
 const congratsTime = document.getElementById("congrats-time");
 const congratsTotal = document.getElementById("congrats-total");
+
+const lifelinesRemaining = document.getElementById("lifelines-remaining");
+const hintButtons = [
+  document.getElementById("hint-1-btn"),
+  document.getElementById("hint-2-btn"),
+  document.getElementById("hint-3-btn")
+];
+const hintPopupOverlay = document.getElementById("hint-popup-overlay");
+const hintPopupCard = document.getElementById("hint-popup-card");
+const hintPopupNum = document.getElementById("hint-popup-num");
+const hintPopupIcon = document.getElementById("hint-popup-icon");
+const hintPopupTitle = document.getElementById("hint-popup-title");
+const hintPopupHeadline = document.getElementById("hint-popup-headline");
+const hintPopupText = document.getElementById("hint-popup-text");
 
 // -------------------- GEOMETRY & COLLISION HELPERS --------------------
 function distance(x1, y1, x2, y2) {
@@ -346,16 +452,61 @@ function evaluateLinearMotion(motion, t) {
 }
 
 // -------------------- LEVEL LOADING & MENU RENDERING --------------------
+const PROGRESS_STORAGE_KEY = "chain_reaction_5level_progress";
+
+function getDifficultyBadgeClass(difficulty) {
+  switch (difficulty) {
+    case "Easy":
+      return "badge-easy";
+    case "Medium":
+      return "badge-medium";
+    case "Medium-Hard":
+      return "badge-medium-hard";
+    case "Hard":
+      return "badge-hard";
+    case "Extreme":
+      return "badge-extreme";
+    default:
+      return "badge-easy";
+  }
+}
+
+function isLevelUnlocked(levelId) {
+  if (levelId <= 1) return true;
+  for (let id = 1; id < levelId; id++) {
+    if (!state.completedLevels.has(id)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function getNextPlayableLevelIndex() {
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (isLevelUnlocked(LEVELS[i].id) && !state.completedLevels.has(LEVELS[i].id)) {
+      return i;
+    }
+  }
+  return 0;
+}
+
 function loadProgress() {
   try {
-    const saved = localStorage.getItem("chain_reaction_progress");
+    const saved = localStorage.getItem(PROGRESS_STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed.completed)) {
-        state.completedLevels = new Set(parsed.completed);
+        const validIds = parsed.completed.filter((id) => id >= 1 && id <= LEVELS.length);
+        state.completedLevels = new Set(validIds);
       }
       if (parsed.bestScores && typeof parsed.bestScores === "object") {
-        state.bestScores = parsed.bestScores;
+        const cleanScores = {};
+        LEVELS.forEach((lvl) => {
+          if (typeof parsed.bestScores[lvl.id] === "number") {
+            cleanScores[lvl.id] = parsed.bestScores[lvl.id];
+          }
+        });
+        state.bestScores = cleanScores;
       }
     }
   } catch (_) {
@@ -366,9 +517,9 @@ function loadProgress() {
 function saveProgress() {
   try {
     localStorage.setItem(
-      "chain_reaction_progress",
+      PROGRESS_STORAGE_KEY,
       JSON.stringify({
-        completed: Array.from(state.completedLevels),
+        completed: Array.from(state.completedLevels).filter((id) => id >= 1 && id <= LEVELS.length),
         bestScores: state.bestScores
       })
     );
@@ -377,22 +528,56 @@ function saveProgress() {
   }
 }
 
+function showLockFeedback(message) {
+  lockFeedback.textContent = message;
+  lockFeedback.classList.remove("hidden");
+}
+
+function hideLockFeedback() {
+  lockFeedback.textContent = "";
+  lockFeedback.classList.add("hidden");
+}
+
+function resetProgress() {
+  state.completedLevels = new Set();
+  state.bestScores = {};
+  try {
+    localStorage.removeItem(PROGRESS_STORAGE_KEY);
+  } catch (_) {
+    // Ignore storage errors
+  }
+  renderLevelMenu();
+  showLockFeedback("Progress reset. Complete Level 1 to unlock the next levels.");
+}
+
 function renderLevelMenu() {
   levelCardsContainer.innerHTML = "";
+  campaignProgress.textContent = `${state.completedLevels.size} / ${LEVELS.length} Cleared`;
+
   LEVELS.forEach((lvl, idx) => {
     const card = document.createElement("button");
     card.type = "button";
-    card.className = "level-card";
 
-    const diffClass =
-      lvl.difficulty === "Easy"
-        ? "badge-easy"
-        : lvl.difficulty === "Medium"
-        ? "badge-medium"
-        : "badge-hard";
-
+    const unlocked = isLevelUnlocked(lvl.id);
     const isCompleted = state.completedLevels.has(lvl.id);
     const best = state.bestScores[lvl.id];
+    const diffClass = getDifficultyBadgeClass(lvl.difficulty);
+
+    const cardClasses = ["level-card"];
+    if (!unlocked) cardClasses.push("locked");
+    if (isCompleted) cardClasses.push("completed");
+    card.className = cardClasses.join(" ");
+    card.setAttribute("aria-disabled", unlocked ? "false" : "true");
+
+    let statusLabel = "&#128274; Locked";
+    let statusClass = "status-locked";
+    if (isCompleted) {
+      statusLabel = "&#10003; Completed · Replay";
+      statusClass = "status-done";
+    } else if (unlocked) {
+      statusLabel = "Play &rarr;";
+      statusClass = "";
+    }
 
     card.innerHTML = `
       <div>
@@ -400,16 +585,23 @@ function renderLevelMenu() {
           <span class="level-number">LEVEL ${lvl.id}</span>
           <span class="badge ${diffClass}">${lvl.difficulty}</span>
         </div>
-        <h3 class="level-card-title">${lvl.name}</h3>
-        <p class="level-card-desc">${lvl.cardDesc}</p>
+        <h3 class="level-card-title">${isCompleted ? "&#9733; " : !unlocked ? "&#128274; " : ""}${lvl.name}</h3>
+        <p class="level-card-desc">${unlocked ? lvl.cardDesc : `Complete Level ${lvl.id - 1} to unlock.`}</p>
       </div>
       <div class="level-card-footer">
-        <span>${best ? "Best: " + best : "Not played"}</span>
-        <span class="${isCompleted ? "status-done" : ""}">${isCompleted ? "Completed" : "Play &rarr;"}</span>
+        <span>${best ? "Best: " + best : unlocked ? "Not played" : "Locked"}</span>
+        <span class="${statusClass}">${statusLabel}</span>
       </div>
     `;
 
-    card.addEventListener("click", () => startLevel(idx));
+    card.addEventListener("click", () => {
+      if (!isLevelUnlocked(lvl.id)) {
+        showLockFeedback(`Complete Level ${lvl.id - 1} to unlock Level ${lvl.id}!`);
+        return;
+      }
+      hideLockFeedback();
+      startLevel(idx, true);
+    });
     levelCardsContainer.appendChild(card);
   });
 }
@@ -418,20 +610,334 @@ function showMenu() {
   state.screen = "menu";
   stopLoop();
   hideAllOverlays();
+  hideLockFeedback();
   renderLevelMenu();
   gameScreen.classList.remove("active");
   menuScreen.classList.add("active");
 }
 
 function hideAllOverlays() {
+  levelHowToOverlay.classList.add("hidden");
+  hintPopupOverlay.classList.add("hidden");
   gameoverOverlay.classList.add("hidden");
   winOverlay.classList.add("hidden");
   congratsOverlay.classList.add("hidden");
 }
 
-function startLevel(index) {
-  state.currentLevelIndex = index;
+// -------------------- SIMULATION-DRIVEN HINT SYSTEM --------------------
+/**
+ * Runs a headless chain-reaction simulation for one starting node at startClock.
+ * Returns true if all targets activate without hitting any hazard orb.
+ */
+function simulateLevelCandidate(level, startIndex, startClock) {
+  const obstacles = level.obstacles.map((o) => ({
+    x: o.x,
+    y: o.y,
+    w: o.w,
+    h: o.h,
+    motion: o.motion ? { ...o.motion } : null
+  }));
+  const nodes = level.nodes.map((n) => ({
+    id: n.id,
+    x: n.x,
+    y: n.y,
+    type: n.type,
+    radius: n.radius,
+    pulseRadius: n.pulseRadius,
+    motion: n.motion ? { ...n.motion } : null,
+    activated: false
+  }));
+
+  const startNode = nodes[startIndex];
+  if (!startNode || startNode.type === "hazard") return false;
+
+  let clock = startClock;
+  const dt = 0.02;
+
+  const stepMotion = (t) => {
+    for (let i = 0; i < obstacles.length; i++) {
+      if (obstacles[i].motion) {
+        const p = evaluateLinearMotion(obstacles[i].motion, t);
+        obstacles[i].x = p.x;
+        obstacles[i].y = p.y;
+      }
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      if (nodes[i].motion && !nodes[i].activated) {
+        const p = evaluateLinearMotion(nodes[i].motion, t);
+        nodes[i].x = p.x;
+        nodes[i].y = p.y;
+      }
+    }
+  };
+
+  stepMotion(clock);
+
+  const pulses = [];
+  let hitHazard = false;
+
+  const trigger = (node) => {
+    if (node.activated) return;
+    if (node.type === "hazard") {
+      node.activated = true;
+      hitHazard = true;
+      return;
+    }
+    node.activated = true;
+    pulses.push({
+      x: node.x,
+      y: node.y,
+      radius: node.radius,
+      maxRadius: node.pulseRadius,
+      done: false,
+      linger: 0
+    });
+  };
+
+  trigger(startNode);
+
+  for (let step = 0; step < 800; step++) {
+    clock += dt;
+    stepMotion(clock);
+
+    let anyActive = false;
+    for (let i = 0; i < pulses.length; i++) {
+      const p = pulses[i];
+      if (p.done) continue;
+      anyActive = true;
+
+      if (p.radius < p.maxRadius) {
+        p.radius = Math.min(p.maxRadius, p.radius + PULSE_SPEED * dt);
+        for (let j = 0; j < nodes.length; j++) {
+          const n = nodes[j];
+          if (n.activated) continue;
+          if (distance(p.x, p.y, n.x, n.y) <= p.radius + n.radius) {
+            if (hasLineOfSight(p.x, p.y, n.x, n.y, obstacles)) {
+              trigger(n);
+              if (hitHazard) return false;
+            }
+          }
+        }
+      } else {
+        p.linger += dt;
+        if (p.linger >= PULSE_LINGER) p.done = true;
+      }
+    }
+
+    let targetsLeft = 0;
+    for (let j = 0; j < nodes.length; j++) {
+      if (nodes[j].type === "target" && !nodes[j].activated) targetsLeft++;
+    }
+    if (targetsLeft === 0) return true;
+    if (!anyActive) return false;
+  }
+  return false;
+}
+
+/**
+ * Finds a valid starting ball for the given level by running the real physics solver.
+ */
+function solveLevelForHint(level) {
+  let maxPeriod = 0;
+  for (let i = 0; i < level.nodes.length; i++) {
+    if (level.nodes[i].motion && level.nodes[i].motion.period > maxPeriod) {
+      maxPeriod = level.nodes[i].motion.period;
+    }
+  }
+  for (let i = 0; i < level.obstacles.length; i++) {
+    if (level.obstacles[i].motion && level.obstacles[i].motion.period > maxPeriod) {
+      maxPeriod = level.obstacles[i].motion.period;
+    }
+  }
+
+  const isTimed = maxPeriod > 0;
+  const sampleTimes = [];
+  if (isTimed) {
+    for (let t = 0; t <= maxPeriod + 0.01; t += 0.1) {
+      sampleTimes.push(Number(t.toFixed(2)));
+    }
+  } else {
+    sampleTimes.push(0);
+  }
+
+  let bestSolution = null;
+
+  for (let i = 0; i < level.nodes.length; i++) {
+    const node = level.nodes[i];
+    if (node.type === "hazard") continue;
+
+    const winTimes = [];
+    for (let s = 0; s < sampleTimes.length; s++) {
+      if (simulateLevelCandidate(level, i, sampleTimes[s])) {
+        winTimes.push(sampleTimes[s]);
+      }
+    }
+
+    if (winTimes.length > 0) {
+      if (!bestSolution || winTimes.length > bestSolution.winTimes.length) {
+        bestSolution = {
+          nodeIndex: i,
+          nodeId: node.id,
+          x: node.x,
+          y: node.y,
+          type: node.type,
+          pulseRadius: node.pulseRadius,
+          isTimed,
+          cyclePeriod: maxPeriod,
+          winTimes
+        };
+      }
+    }
+  }
+
+  return bestSolution;
+}
+
+function getBoardRegionLabel(x, y) {
+  const vertical = y < 175 ? "upper" : y > 325 ? "lower" : "middle";
+  const horizontal = x < 280 ? "left" : x > 520 ? "right" : "center";
+  return `${vertical}-${horizontal}`;
+}
+
+function buildHintContent(hintNumber) {
+  const level = LEVELS[state.currentLevelIndex];
+  const sol = state.hintSolution;
+
+  if (!sol) {
+    return {
+      numText: `LIFELINE ${hintNumber} OF 3`,
+      title: "Clue",
+      icon: "💡",
+      headline: null,
+      text: "Check the node range previews around the walls and trigger the widest-reaching relay."
+    };
+  }
+
+  const targetCount = level.nodes.filter((n) => n.type === "target").length;
+  const hasHazards = level.nodes.some((n) => n.type === "hazard");
+  const region = getBoardRegionLabel(sol.x, sol.y);
+
+  if (hintNumber === 1) {
+    const reachCue =
+      sol.type === "boost"
+        ? "Look for a larger cyan Boost node whose wider pulse can start multiple branches or jump a wider gap."
+        : "Focus on a node with clear line-of-sight around the walls so the pulse doesn't stop early.";
+    const timingCue = sol.isTimed
+      ? " Because objects move continuously, watch the dashed tracks until the moving bridges line up."
+      : ` One good chain can reach all ${targetCount} orange targets without touching any wrong dead-end.`;
+    return {
+      numText: "LIFELINE 1 OF 3",
+      title: "Small Clue",
+      icon: "💡",
+      headline: null,
+      text: `${reachCue}${timingCue} A broad region is softly highlighted on the board.`
+    };
+  }
+
+  if (hintNumber === 2) {
+    const roleLabel = sol.type === "boost" ? "wider cyan Boost node" : "starting relay";
+    const hazardCue = hasHazards
+      ? " Also watch the red Hazard Orbs—fire only when pulses won't clip them."
+      : "";
+    return {
+      numText: "LIFELINE 2 OF 3",
+      title: "Direction Hint",
+      icon: "❓",
+      headline: null,
+      text: `The correct starting ball is in the ${region} section of the board (look near the ${roleLabel}).${hazardCue} A search zone is now marked on the board.`
+    };
+  }
+
+  const timingNote = sol.isTimed
+    ? " Watch the moving objects along the dashed tracks and click it when the path aligns!"
+    : " Click this highlighted ball to trigger the complete chain reaction!";
+  return {
+    numText: "LIFELINE 3 OF 3",
+    title: "Reveal the Ball",
+    icon: "✨",
+    headline: "THIS IS YOUR STARTING BALL!",
+    text: `Your valid starting ball is highlighted with a pulsing ring in the ${region} section.${timingNote}`
+  };
+}
+
+function updateLifelinesUI() {
+  let remaining = 0;
+  for (let i = 0; i < 3; i++) {
+    if (!state.lifelinesUsed[i]) remaining++;
+  }
+  lifelinesRemaining.textContent = `${remaining} / 3 Left`;
+
+  const canUseLifelines =
+    state.screen === "game" && state.phase === "READY" && !state.hintPopupOpen;
+
+  for (let i = 0; i < 3; i++) {
+    const btn = hintButtons[i];
+    const used = state.lifelinesUsed[i];
+    btn.classList.toggle("used", used);
+    btn.disabled = used || !canUseLifelines;
+  }
+}
+
+function useLifeline(hintNumber) {
+  const idx = hintNumber - 1;
+  if (state.screen !== "game" || state.phase !== "READY" || state.hintPopupOpen) return;
+  if (state.lifelinesUsed[idx]) return;
+
+  state.lifelinesUsed[idx] = true;
+  state.activeHintLevel = Math.max(state.activeHintLevel, hintNumber);
+
+  const data = buildHintContent(hintNumber);
+  hintPopupNum.textContent = data.numText;
+  hintPopupIcon.textContent = data.icon;
+  hintPopupTitle.textContent = data.title;
+  hintPopupText.textContent = data.text;
+
+  if (data.headline) {
+    hintPopupHeadline.textContent = data.headline;
+    hintPopupHeadline.classList.remove("hidden");
+  } else {
+    hintPopupHeadline.classList.add("hidden");
+  }
+
+  hintPopupCard.className = `overlay-card hint-card hint-theme-${hintNumber}`;
+  state.hintPopupOpen = true;
+  hintPopupOverlay.classList.remove("hidden");
+  updateLifelinesUI();
+}
+
+function closeHintPopup() {
+  if (!state.hintPopupOpen) return;
+  state.hintPopupOpen = false;
+  hintPopupOverlay.classList.add("hidden");
+  updateLifelinesUI();
+}
+
+function showLevelBriefing(level) {
+  state.phase = "BRIEFING";
+  briefingLevelTag.textContent = `LEVEL ${level.id} OF ${LEVELS.length}`;
+  briefingDifficulty.textContent = level.difficulty;
+  briefingDifficulty.className = `badge ${getDifficultyBadgeClass(level.difficulty)}`;
+  briefingTitle.textContent = `Level ${level.id}: ${level.name}`;
+  briefingDesc.textContent = level.cardDesc;
+  briefingObjective.textContent = level.howToPlay.objective;
+  briefingChallenges.textContent = level.howToPlay.challenges;
+  briefingControls.textContent = level.howToPlay.controls;
+  levelHowToOverlay.classList.remove("hidden");
+  updateLifelinesUI();
+}
+
+function dismissLevelBriefing() {
+  if (state.phase !== "BRIEFING") return;
+  levelHowToOverlay.classList.add("hidden");
+  state.phase = "READY";
+  updateLifelinesUI();
+}
+
+function startLevel(index, showBriefing = true) {
   const level = LEVELS[index];
+  if (!level || !isLevelUnlocked(level.id)) return;
+
+  state.currentLevelIndex = index;
 
   // Deep-clone obstacles and nodes for clean state per attempt
   state.obstacles = level.obstacles.map((obs) => ({
@@ -464,7 +970,13 @@ function startLevel(index) {
   state.winDelayTimer = 0;
   state.hoverNodeIndex = -1;
   state.keyboardNodeIndex = -1;
-  state.phase = "READY";
+
+  // Reset lifelines and compute real simulation solution for this level
+  state.lifelinesUsed = [false, false, false];
+  state.activeHintLevel = 0;
+  state.hintPopupOpen = false;
+  state.hintPulseClock = 0;
+  state.hintSolution = solveLevelForHint(level);
 
   hideAllOverlays();
 
@@ -476,19 +988,21 @@ function startLevel(index) {
   // Update static HUD labels
   hudLevel.textContent = `${level.id} - ${level.name}`;
   hudDifficulty.textContent = level.difficulty;
-  hudDifficulty.className =
-    "badge " +
-    (level.difficulty === "Easy"
-      ? "badge-easy"
-      : level.difficulty === "Medium"
-      ? "badge-medium"
-      : "badge-hard");
+  hudDifficulty.className = `badge ${getDifficultyBadgeClass(level.difficulty)}`;
 
   instructionText.textContent = level.instruction;
   attemptStatus.textContent = "1 Click Available";
   attemptStatus.classList.remove("used");
 
+  if (showBriefing) {
+    showLevelBriefing(level);
+  } else {
+    state.phase = "READY";
+  }
+
+  updateLifelinesUI();
   updateHUD();
+  draw();
   startLoop();
 }
 
@@ -580,13 +1094,14 @@ function activateNode(node, sourcePulse = null) {
 }
 
 function triggerStarterNode(nodeIndex) {
-  if (state.phase !== "READY") return;
+  if (state.phase !== "READY" || state.hintPopupOpen) return;
   const node = state.nodes[nodeIndex];
   if (!node || node.type === "hazard") return;
 
   state.phase = "CHAINING";
   state.hoverNodeIndex = -1;
   state.keyboardNodeIndex = -1;
+  updateLifelinesUI();
 
   attemptStatus.textContent = "Chain Active (Click Used)";
   attemptStatus.classList.add("used");
@@ -613,6 +1128,9 @@ function spawnSparks(x, y, color) {
 
 function triggerWin() {
   state.phase = "WON";
+  state.activeHintLevel = 0;
+  state.hintPopupOpen = false;
+  updateLifelinesUI();
   const level = LEVELS[state.currentLevelIndex];
 
   // Time efficiency bonus
@@ -647,6 +1165,9 @@ function triggerWin() {
 function triggerGameOver(reason) {
   if (state.phase === "LOST" || state.phase === "WON") return;
   state.phase = "LOST";
+  state.activeHintLevel = 0;
+  state.hintPopupOpen = false;
+  updateLifelinesUI();
 
   const missed = getRemainingTargets();
   gameoverReason.textContent = reason;
@@ -658,8 +1179,9 @@ function triggerGameOver(reason) {
 // -------------------- UPDATE LOOP --------------------
 function update(dt) {
   const level = LEVELS[state.currentLevelIndex];
+  state.hintPulseClock += dt;
 
-  if (state.phase === "READY" || state.phase === "CHAINING") {
+  if ((state.phase === "READY" || state.phase === "CHAINING") && !state.hintPopupOpen) {
     state.levelClock += dt;
     state.elapsedTime += dt;
 
@@ -1040,11 +1562,74 @@ function drawNodes() {
   }
 }
 
+function drawHintEffect() {
+  if (state.phase !== "READY" || !state.activeHintLevel || !state.hintSolution) return;
+  const sol = state.hintSolution;
+  const targetNode = state.nodes[sol.nodeIndex];
+  if (!targetNode) return;
+
+  ctx.save();
+
+  if (state.activeHintLevel === 1) {
+    // Hint 1: Soft broad board region highlight
+    const regionX = sol.x < 400 ? 220 : 580;
+    const regionY = sol.y < 180 ? 150 : sol.y > 320 ? 350 : 250;
+    ctx.fillStyle = "rgba(6, 182, 212, 0.08)";
+    ctx.strokeStyle = "rgba(6, 182, 212, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.arc(regionX, regionY, 165, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (state.activeHintLevel === 2) {
+    // Hint 2: Narrowed directional search zone around the candidate area
+    const zoneX = Math.min(715, Math.max(85, sol.x + 20));
+    const zoneY = Math.min(420, Math.max(80, sol.y - 16));
+    ctx.fillStyle = "rgba(249, 115, 22, 0.1)";
+    ctx.strokeStyle = "rgba(249, 115, 22, 0.65)";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.arc(zoneX, zoneY, 76, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (state.activeHintLevel === 3) {
+    // Hint 3: Exact pulsing highlight on the valid starting ball
+    const pulse = 0.5 + 0.5 * Math.sin(state.hintPulseClock * 6);
+    const ringRadius = targetNode.radius + 9 + pulse * 7;
+
+    ctx.beginPath();
+    ctx.arc(targetNode.x, targetNode.y, ringRadius, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(250, 204, 21, 0.14)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#fde047";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(targetNode.x, targetNode.y, targetNode.radius + 4, 0, Math.PI * 2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#c084fc";
+    ctx.stroke();
+
+    // Label above or below the revealed starting ball
+    const labelY = targetNode.y > 55 ? targetNode.y - targetNode.radius - 16 : targetNode.y + targetNode.radius + 22;
+    ctx.font = "bold 11px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fde047";
+    ctx.fillText("START HERE", targetNode.x, labelY);
+  }
+
+  ctx.restore();
+}
+
 function draw() {
   ctx.fillStyle = COLORS.bg;
   ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
   drawGrid();
+  drawHintEffect();
   drawPulses();
   drawConnections();
   drawObstacles();
@@ -1159,15 +1744,31 @@ document.addEventListener("keydown", (e) => {
 
   if (state.screen !== "game") return;
 
+  if (state.hintPopupOpen) {
+    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      closeHintPopup();
+    }
+    return;
+  }
+
   if (e.key === "r" || e.key === "R") {
     e.preventDefault();
-    startLevel(state.currentLevelIndex);
+    startLevel(state.currentLevelIndex, false);
     return;
   }
 
   if (e.key === "Escape") {
     e.preventDefault();
     showMenu();
+    return;
+  }
+
+  if (state.phase === "BRIEFING") {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      dismissLevelBriefing();
+    }
     return;
   }
 
@@ -1189,7 +1790,7 @@ document.addEventListener("keydown", (e) => {
 
 // -------------------- UI BUTTON WIRING --------------------
 document.getElementById("play-btn").addEventListener("click", () => {
-  startLevel(0);
+  startLevel(getNextPlayableLevelIndex(), true);
 });
 
 document.getElementById("how-to-play-btn").addEventListener("click", () => {
@@ -1210,25 +1811,49 @@ howToModal.addEventListener("click", (e) => {
   }
 });
 
+document.getElementById("start-level-btn").addEventListener("click", dismissLevelBriefing);
+document.getElementById("briefing-home-btn").addEventListener("click", showMenu);
+
+document.getElementById("hint-1-btn").addEventListener("click", () => useLifeline(1));
+document.getElementById("hint-2-btn").addEventListener("click", () => useLifeline(2));
+document.getElementById("hint-3-btn").addEventListener("click", () => useLifeline(3));
+document.getElementById("close-hint-btn").addEventListener("click", closeHintPopup);
+hintPopupOverlay.addEventListener("click", (e) => {
+  if (e.target === hintPopupOverlay) {
+    closeHintPopup();
+  }
+});
+
+document.getElementById("level-guide-btn").addEventListener("click", () => {
+  if (state.phase === "READY") {
+    showLevelBriefing(LEVELS[state.currentLevelIndex]);
+  }
+});
+
 document.getElementById("restart-btn").addEventListener("click", () => {
-  startLevel(state.currentLevelIndex);
+  startLevel(state.currentLevelIndex, false);
 });
 
 document.getElementById("home-btn").addEventListener("click", showMenu);
 document.getElementById("retry-btn").addEventListener("click", () => {
-  startLevel(state.currentLevelIndex);
+  startLevel(state.currentLevelIndex, false);
 });
 document.getElementById("gameover-home-btn").addEventListener("click", showMenu);
 
+document.getElementById("reset-progress-btn").addEventListener("click", resetProgress);
+
 document.getElementById("next-level-btn").addEventListener("click", () => {
   if (state.currentLevelIndex + 1 < LEVELS.length) {
-    startLevel(state.currentLevelIndex + 1);
+    startLevel(state.currentLevelIndex + 1, true);
   }
+});
+document.getElementById("win-replay-btn").addEventListener("click", () => {
+  startLevel(state.currentLevelIndex, true);
 });
 document.getElementById("win-home-btn").addEventListener("click", showMenu);
 
 document.getElementById("play-again-btn").addEventListener("click", () => {
-  startLevel(0);
+  startLevel(0, true);
 });
 document.getElementById("congrats-home-btn").addEventListener("click", showMenu);
 

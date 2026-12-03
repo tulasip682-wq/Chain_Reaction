@@ -14,7 +14,7 @@
         <div class="title-block">
           <span class="tag-badge">2D Arcade Puzzle</span>
           <h1 class="game-title">CHAIN REACTION</h1>
-          <p class="game-description">Trigger one object to activate a sequence.</p>
+          <p class="game-description">Trigger one object to activate a sequence across 5 escalating levels.</p>
         </div>
 
         <div class="menu-actions">
@@ -23,15 +23,22 @@
         </div>
 
         <div class="level-select-section">
-          <h2 class="section-heading">Level Selection</h2>
+          <div class="section-header-row">
+            <h2 class="section-heading">Level Selection</h2>
+            <div class="section-header-right">
+              <span id="campaign-progress" class="campaign-pill mono">0 / 5 Cleared</span>
+              <button id="reset-progress-btn" class="btn btn-outline btn-xs" type="button" title="Reset saved progress">Reset Progress</button>
+            </div>
+          </div>
+          <p id="lock-feedback" class="lock-feedback hidden" role="status" aria-live="polite"></p>
           <div id="level-cards" class="level-grid">
-            <!-- Populated by script.js -->
+            <!-- Populated by script.js with exactly 5 levels -->
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== HOW TO PLAY MODAL ==================== -->
+    <!-- ==================== GLOBAL HOW TO PLAY MODAL ==================== -->
     <div id="how-to-play-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="how-to-title">
       <div class="modal-box">
         <div class="modal-header">
@@ -41,29 +48,29 @@
 
         <div class="modal-body">
           <p class="how-to-intro">
-            You get <strong>one click</strong> (or tap) per attempt. Pick the right starting node and timing so its expanding pulse triggers a chain reaction that reaches every <strong>orange target</strong>.
+            You get <strong>one click</strong> (or tap) per attempt. Pick the right starting node and timing so its expanding pulse triggers a chain reaction that reaches every <strong>orange target</strong>. Complete each level to unlock the next!
           </p>
 
           <ul class="legend-list">
             <li>
               <span class="legend-dot dot-relay"></span>
               <div>
-                <strong>Relay Node (Blue / Cyan)</strong>
-                <span>Passes the chain forward by emitting an expanding pulse when triggered.</span>
+                <strong>Relay &amp; Boost Nodes (Blue / Cyan)</strong>
+                <span>Emit expanding pulses when triggered. Larger Boost nodes have wider reach.</span>
               </div>
             </li>
             <li>
               <span class="legend-dot dot-target"></span>
               <div>
                 <strong>Target Node (Orange)</strong>
-                <span>Required objective. Activate all targets to complete the level.</span>
+                <span>Required objective. Activate all targets to clear the level.</span>
               </div>
             </li>
             <li>
               <span class="legend-dot dot-wall"></span>
               <div>
-                <strong>Obstacle Wall (Slate)</strong>
-                <span>Blocks pulses passing through it. Find paths around walls or wait for moving gates.</span>
+                <strong>Obstacle Wall / Gate (Slate)</strong>
+                <span>Blocks pulses passing through it. Chain around walls or time sliding gates.</span>
               </div>
             </li>
             <li>
@@ -92,7 +99,7 @@
         <div class="hud-left">
           <div class="hud-item">
             <span class="hud-label">Level</span>
-            <span id="hud-level" class="hud-value">1 - Basic Chain</span>
+            <span id="hud-level" class="hud-value">1 - First Spark</span>
           </div>
           <div class="hud-item">
             <span class="hud-label">Difficulty</span>
@@ -116,6 +123,7 @@
         </div>
 
         <div class="hud-right">
+          <button id="level-guide-btn" class="btn btn-outline btn-sm" type="button" title="Level Briefing">Guide</button>
           <button id="restart-btn" class="btn btn-secondary btn-sm" type="button" title="Restart (R)">Restart</button>
           <button id="home-btn" class="btn btn-outline btn-sm" type="button" title="Main Menu (Esc)">Home</button>
         </div>
@@ -126,8 +134,92 @@
         <span id="attempt-status" class="attempt-pill">1 Click Available</span>
       </div>
 
+      <div class="lifelines-bar" aria-label="Hint Lifelines">
+        <div class="lifelines-header">
+          <span class="lifelines-title">HINT LIFELINES</span>
+          <span id="lifelines-remaining" class="lifelines-counter mono">3 / 3 Left</span>
+        </div>
+        <div class="lifelines-buttons">
+          <button id="hint-1-btn" class="btn-lifeline lifeline-1" type="button">
+            <span class="lifeline-icon" aria-hidden="true">&#128161;</span>
+            <span class="lifeline-label">Hint 1</span>
+            <span class="lifeline-sub">Small Clue</span>
+          </button>
+          <button id="hint-2-btn" class="btn-lifeline lifeline-2" type="button">
+            <span class="lifeline-icon" aria-hidden="true">&#10067;</span>
+            <span class="lifeline-label">Hint 2</span>
+            <span class="lifeline-sub">Direction</span>
+          </button>
+          <button id="hint-3-btn" class="btn-lifeline lifeline-3" type="button">
+            <span class="lifeline-icon" aria-hidden="true">&#10024;</span>
+            <span class="lifeline-label">Hint 3</span>
+            <span class="lifeline-sub">Reveal Ball</span>
+          </button>
+        </div>
+      </div>
+
       <div class="canvas-stage">
         <canvas id="game-canvas" width="800" height="500"></canvas>
+
+        <!-- ==================== PER-LEVEL HOW TO PLAY CARD ==================== -->
+        <div id="level-howto-overlay" class="stage-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
+          <div class="overlay-card briefing-card">
+            <div class="briefing-top">
+              <span class="tag-badge briefing-kicker">HOW TO PLAY THIS LEVEL</span>
+              <span id="briefing-difficulty" class="badge badge-easy">Easy</span>
+            </div>
+            <div class="briefing-heading-row">
+              <span id="briefing-level-tag" class="level-number">LEVEL 1 OF 5</span>
+              <h2 id="briefing-title" class="overlay-title text-cyan">Level 1: First Spark</h2>
+              <p id="briefing-desc" class="briefing-short-desc"></p>
+            </div>
+
+            <div class="briefing-details">
+              <div class="briefing-row">
+                <span class="briefing-icon icon-objective" aria-hidden="true">&#127919;</span>
+                <div>
+                  <span class="briefing-label">Mission Objective</span>
+                  <p id="briefing-objective" class="briefing-text"></p>
+                </div>
+              </div>
+              <div class="briefing-row">
+                <span class="briefing-icon icon-challenge" aria-hidden="true">&#9889;</span>
+                <div>
+                  <span class="briefing-label">Special Challenges</span>
+                  <p id="briefing-challenges" class="briefing-text"></p>
+                </div>
+              </div>
+              <div class="briefing-row">
+                <span class="briefing-icon icon-controls" aria-hidden="true">&#127918;</span>
+                <div>
+                  <span class="briefing-label">Instructions &amp; Controls</span>
+                  <p id="briefing-controls" class="briefing-text"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay-actions">
+              <button id="start-level-btn" class="btn btn-primary" type="button">START LEVEL</button>
+              <button id="briefing-home-btn" class="btn btn-outline" type="button">BACK TO LEVELS</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== HINT POPUP CARD ==================== -->
+        <div id="hint-popup-overlay" class="stage-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="hint-popup-title">
+          <div id="hint-popup-card" class="overlay-card hint-card">
+            <div class="hint-card-top">
+              <span id="hint-popup-num" class="hint-badge">LIFELINE 1 OF 3</span>
+              <span id="hint-popup-icon" class="hint-card-icon" aria-hidden="true">&#128161;</span>
+            </div>
+            <h2 id="hint-popup-title" class="overlay-title hint-card-title">Small Clue</h2>
+            <p id="hint-popup-headline" class="hint-headline hidden">THIS IS YOUR STARTING BALL!</p>
+            <p id="hint-popup-text" class="hint-card-text"></p>
+            <div class="overlay-actions">
+              <button id="close-hint-btn" class="btn btn-primary" type="button">CLOSE</button>
+            </div>
+          </div>
+        </div>
 
         <!-- ==================== GAME OVER OVERLAY ==================== -->
         <div id="gameover-overlay" class="stage-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
@@ -167,21 +259,22 @@
               </div>
             </div>
             <div class="overlay-actions">
-              <button id="next-level-btn" class="btn btn-primary" type="button">Next Level</button>
-              <button id="win-home-btn" class="btn btn-outline" type="button">Home</button>
+              <button id="next-level-btn" class="btn btn-primary" type="button">NEXT LEVEL</button>
+              <button id="win-replay-btn" class="btn btn-secondary" type="button">REPLAY</button>
+              <button id="win-home-btn" class="btn btn-outline" type="button">BACK TO LEVELS</button>
             </div>
           </div>
         </div>
 
-        <!-- ==================== FINAL CONGRATULATIONS OVERLAY ==================== -->
+        <!-- ==================== FINAL VICTORY OVERLAY (LEVEL 5) ==================== -->
         <div id="congrats-overlay" class="stage-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="congrats-title">
           <div class="overlay-card">
-            <span class="tag-badge">All 3 Levels Cleared</span>
-            <h2 id="congrats-title" class="overlay-title text-cyan">Congratulations!</h2>
-            <p class="overlay-subtitle">You completed every Chain Reaction puzzle.</p>
+            <span class="tag-badge">All 5 Levels Cleared</span>
+            <h2 id="congrats-title" class="overlay-title text-cyan">YOU MASTERED THE CHAIN!</h2>
+            <p class="overlay-subtitle">You conquered every Chain Reaction puzzle from First Spark to Final Chain.</p>
             <div class="overlay-stats">
               <div class="stat-box">
-                <span class="stat-label">Level 3 Score</span>
+                <span class="stat-label">Level 5 Score</span>
                 <span id="congrats-score" class="stat-value mono">0</span>
               </div>
               <div class="stat-box">
@@ -206,4 +299,3 @@
   <script src="script.js"></script>
 </body>
 </html>
-
